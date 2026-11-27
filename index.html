@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Excel 3D — Interactive 3D Spreadsheet</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Excel Title Bar -->
+    <header class="title-bar">
+      <div class="title-left">
+        <div class="excel-logo" aria-label="Excel 3D">
+          <span class="logo-x">X</span>
+          <span class="logo-3d">3D</span>
+        </div>
+        <div class="quick-actions">
+          <button id="btnUndo" class="icon-btn" title="Undo (Ctrl+Z)" disabled>↶</button>
+          <button id="btnRedo" class="icon-btn" title="Redo (Ctrl+Y)" disabled>↷</button>
+        </div>
+        <div class="doc-title-wrap" id="docTitleWrap" title="Click to switch financial model template">
+          <span id="workbookTitle" class="doc-title">Financial_Model_2026.xlsx</span>
+          <span class="doc-badge">LIVE 3D</span>
+        </div>
+      </div>
+
+      <div class="title-right">
+        <!-- Curated 7-Theme Picker -->
+        <div class="theme-picker-wrap">
+          <button
+            id="btnThemePicker"
+            class="header-action-btn theme-picker-btn"
+            type="button"
+            aria-haspopup="listbox"
+            aria-expanded="false"
+            title="Switch Visual Theme (7 Curated Palettes)"
+          >
+            <span id="activeThemeDot" class="theme-swatch-dot" style="background:#21a366"></span>
+            <span id="activeThemeName">Executive Dark</span>
+            <span class="theme-caret">▾</span>
+          </button>
+          <div id="themeMenu" class="theme-menu hidden" role="listbox" aria-label="Visual Themes">
+            <button class="theme-option active" data-theme="dark" data-dot="#21a366" data-label="Executive Dark" role="option">
+              <span class="theme-swatch-pair"><i style="background:#0d1117"></i><i style="background:#21a366"></i></span>
+              <span class="theme-option-text"><strong>Executive Dark</strong><small>Slate &amp; Excel Green</small></span>
+            </button>
+            <button class="theme-option" data-theme="light" data-dot="#107c41" data-label="Excel Classic" role="option">
+              <span class="theme-swatch-pair"><i style="background:#f3f5f8"></i><i style="background:#107c41"></i></span>
+              <span class="theme-option-text"><strong>Excel Classic</strong><small>Crisp Light Office</small></span>
+            </button>
+            <button class="theme-option" data-theme="bloomberg" data-dot="#ff9500" data-label="Bloomberg Terminal" role="option">
+              <span class="theme-swatch-pair"><i style="background:#08090c"></i><i style="background:#ff9500"></i></span>
+              <span class="theme-option-text"><strong>Bloomberg Terminal</strong><small>Charcoal &amp; Signature Amber</small></span>
+            </button>
+            <button class="theme-option" data-theme="ivory" data-dot="#1b5e43" data-label="Wall Street Ivory" role="option">
+              <span class="theme-swatch-pair"><i style="background:#f6f2ea"></i><i style="background:#1b5e43"></i></span>
+              <span class="theme-option-text"><strong>Wall Street Ivory</strong><small>Editorial Cream &amp; Forest</small></span>
+            </button>
+            <button class="theme-option" data-theme="obsidian" data-dot="#d4af37" data-label="Obsidian Gold" role="option">
+              <span class="theme-swatch-pair"><i style="background:#090807"></i><i style="background:#d4af37"></i></span>
+              <span class="theme-option-text"><strong>Obsidian Gold</strong><small>Matte Onyx &amp; Champagne</small></span>
+            </button>
+            <button class="theme-option" data-theme="arctic" data-dot="#1d4ed8" data-label="Arctic Blueprint" role="option">
+              <span class="theme-swatch-pair"><i style="background:#e8f1fa"></i><i style="background:#1d4ed8"></i></span>
+              <span class="theme-option-text"><strong>Arctic Blueprint</strong><small>Glacier White &amp; Cobalt</small></span>
+            </button>
+            <button class="theme-option" data-theme="neon" data-dot="#00e68a" data-label="Neon Floor" role="option">
+              <span class="theme-swatch-pair"><i style="background:#060912"></i><i style="background:#00e68a"></i></span>
+              <span class="theme-option-text"><strong>Neon Floor</strong><small>Midnight &amp; Electric Emerald</small></span>
+            </button>
+          </div>
+        </div>
+
+        <button id="btnShortcuts" class="header-action-btn" type="button" title="Windows Excel Keyboard Shortcuts (F1 or Ctrl+/)">
+          <span>⌨</span> Shortcuts
+        </button>
+
+        <button id="btnToggleGrid" class="header-action-btn active" type="button" title="Toggle Side 2D Grid">
+          <span>⊞</span> 2D Grid
+        </button>
+      </div>
+    </header>
+
+    <!-- Authentic Multi-Tab Excel Ribbon -->
+    <section class="ribbon-shell" aria-label="Excel Ribbon">
+      <div class="ribbon-tabs" role="tablist">
+        <div class="ribbon-tab-list">
+          <button class="ribbon-tab" data-tab="home" role="tab" aria-selected="false">
+            Home <span class="keytip-badge" data-kt-scope="root">H</span>
+          </button>
+          <button class="ribbon-tab active" data-tab="view3d" role="tab" aria-selected="true">
+            3D View <span class="keytip-badge" data-kt-scope="root">3</span>
+          </button>
+          <button class="ribbon-tab" data-tab="formulas" role="tab" aria-selected="false">
+            Formulas <span class="keytip-badge" data-kt-scope="root">M</span>
+          </button>
+          <button class="ribbon-tab" data-tab="data" role="tab" aria-selected="false">
+            Data <span class="keytip-badge" data-kt-scope="root">A</span>
+          </button>
+        </div>
+        <div class="ribbon-tab-right">
+          <div id="keytipPrompt" class="keytip-prompt hidden" role="status" aria-live="polite"></div>
+          <div id="statusToast" class="status-toast hidden" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <!-- TAB 1: HOME -->
+      <div class="ribbon ribbon-panel hidden" data-panel="home" role="tabpanel">
+        <div class="ribbon-group">
+          <div class="ribbon-controls">
+            <button id="ribbonUndo" class="cam-btn" title="Undo (Ctrl+Z)" disabled>↶ Undo</button>
+            <button id="ribbonRedo" class="cam-btn" title="Redo (Ctrl+Y)" disabled>↷ Redo</button>
+          </div>
+          <div class="ribbon-label">History</div>
+        </div>
+
+        <div class="ribbon-divider"></div>
+
+        <div class="ribbon-group">
+          <div class="ribbon-controls">
+            <button id="btnCopy" class="cam-btn" title="Copy selected cell or range (Ctrl+C)">⎘ Copy</button>
+            <button id="btnCut" class="cam-btn" title="Cut selected cell or range (Ctrl+X)">✂ Cut</button>
+            <button id="btnPaste" class="cam-btn" title="Paste from clipboard, including Excel / Sheets tables (Ctrl+V)">⎗ Paste</button>
+          </div>
+          <div class="ribbon-label">Clipboard</div>
+        </div>
+
+        <div class="ribbon-divider"></div>
+
+        <div class="ribbon-group">
+          <div class="ribbon-controls">
+            <button id="btnBold" class="fmt-btn" title="Toggle Bold (Ctrl+B)">
+              <strong>B</strong><span class="keytip-badge" data-kt-scope="H">B</span>
+            </button>
+            <button class="fmt-btn" data-fmt="currency" title="Format as Currency (Ctrl+Shift+4)">$</button>
+            <button class="fmt-btn" data-fmt="percent" title="Format as Percentage (Ctrl+Shift+5 or Alt→H→P)">
+              %<span class="keytip-badge" data-kt-scope="H">P</span>
+            </button>
+            <button class="fmt-btn" data-fmt="number" title="Format as Number (Ctrl+Shift+1 or Alt→H→K)">
+              ,<span class="keytip-badge" data-kt-scope="H">K</span>
+            </button>
+            <button class="fmt-btn" data-fmt="multiple" title="Format as Multiple (2.4x)">x</button>
+            <button id="btnDecInc" class="fmt-btn fmt-dec-btn" title="Increase Decimals (Alt→H→0)">
+              .0→.00<span class="keytip-badge" data-kt-scope="H">0</span>
+            </button>
+            <button id="btnDecDec" class="fmt-btn fmt-dec-btn" title="Decrease Decimals (Alt→H→9)">
+              .00→.0<span class="keytip-badge" data-kt-scope="H">9</span>
+            </button>
+          </div>
+          <div class="ribbon-label">Font &amp; Number Format</div>
+        </div>
+
+        <div class="ribbon-divider"></div>
+
+        <div class="ribbon-group">
+          <div class="ribbon-controls">
+            <button id="btnAddRow" class="cam-btn" title="Insert Row (Alt→I→R)">+ Row</button>
+            <button id="btnAddCol" class="cam-btn" title="Insert Column (Alt→I→C)">+ Col</button>
+            <button id="btnClearCell" class="cam-btn" title="Clear Cell (Del or Alt→H→E→A)">
+              ⌫ Clear<span class="keytip-badge" data-kt-scope="H">E</span>
+            </button>
+          </div>
+          <div class="ribbon-label">Cells</div>
+        </div>
+
+        <div class="ribbon-divider"></div>
+
+        <div class="ribbon-group">
+          <div class="ribbon-controls fill-palette" aria-label="Cell Fill Color">
+            <button class="fill-swatch fill-none" data-fill="" title="No Fill Color">✕</button>
+            <button class="fill-swatch" data-fill="rgba(59, 130, 246, 0.24)" style="background:#3b82f6" title="Input Blue Highlight"></button>
+            <button class="fill-swatch" data-fill="rgba(34, 197, 94, 0.24)" style="background:#22c55e" title="Positive Green Highlight"></button>
+            <button class="fill-swatch" data-fill="rgba(245, 158, 11, 0.26)" style="background:#f59e0b" title="Callout Amber Highlight"></button>
+            <button class="fill-swatch" data-fill="rgba(244, 63, 94, 0.24)" style="background:#f43f5e" title="Alert Red Highlight"></button>
+            <button class="fill-swatch" data-fill="rgba(168, 85, 247, 0.24)" style="background:#a855f7" title="Note Purple Highlight"></button>
+          </div>
+          <div class="ribbon-label">Fill Tag</div>
+        </div>
+      </div>
+
+      <!-- TAB 2: 3D VIEW -->
+      <div class="ribbon ribbon-panel" data-panel="view3d" role="tabpanel">
+        <div class="ribbon-group">
+          <div class="ribbon-controls">
+            <button class="mode-btn active" data-mode="pillars" title="3D Pillars rising from cells">
+              <span class="btn-icon">▮</span><span>3D Pillars</span>
+            </button>
+            <button class="mode-btn" data-mode="surface" title="Sculpted 3D Terrain Surface">
+              <span class="btn-icon">⛰</span><span>3D Surface</span>
+            </button>
+            <button class="mode-btn" data-mode="stacked" title="Stack all sheets in 3D space with cross-sheet formula links">
+              <span class="btn-icon">⧉</span><span>3D Sheets</span>
+            </button>
+            <button class="mode-btn" data-mode="cube" title="Volumetric 3D Data Cube across rows, columns, and sheets">
+              <span class="btn-icon">⬡</span><span>3D Cube</span>
+            </button>
+            <button class="mode-btn" data-mode="flat" title="Classic Flat Spreadsheet View">
+              <span class="btn-icon">▦</span><span>Flat 2D</span>
+            </button>
+          </div>
+          <div class="ribbon-label">3D View Mode</div>
+        </div>
+
+        <div class="ribbon-divider"></div>
+
+        <div class="ribbon-group">
+          <div class="ribbon-controls">
+            <button class="cam-btn" data-cam="iso" title="Isometric 3D Angle">Iso</button>
+            <button class="cam-btn" data-cam="front" title="Front Elevation">Front</button>
+            <button class="cam-btn" data-cam="top" title="Top-Down Overhead">Top</button>
+            <button id="btnFocus" class="cam-btn" title="Smoothly focus camera on selected cell">⌖ Focus</button>
+            <button id="btnOrbit" class="cam-btn toggle-btn" title="Smooth Auto-Orbit">⟳ Orbit</button>
+            <div class="slider-wrap" title="3D Height Scale">
+              <span class="slider-caption">Height</span>
+              <input id="heightScale" type="range" min="0.2" max="2.2" step="0.05" value="1.0" />
+            </div>
+          </div>
+          <div class="ribbon-label">Camera &amp; Depth</div>
+        </div>
+
+        <div class="ribbon-divider"></div>
+
+        <div class="ribbon-group">
+          <div class="ribbon-controls">
+            <button id="btnFormulaLinks" class="cam-btn toggle-btn active" title="Show 3D Formula Dependency Arcs">⚡ Links</button>
+            <button id="btnLabels" class="cam-btn toggle-btn active" title="Show Values on 3D Cells">Aa Labels</button>
+          </div>
+          <div class="ribbon-label">Overlays</div>
+        </div>
+      </div>
+
+      <!-- TAB 3: FORMULAS -->
+      <div class="ribbon ribbon-panel hidden" data-panel="formulas" role="tabpanel">
+        <div class="ribbon-group">
+          <div class="ribbon-controls">
+            <button class="fn-insert-btn" data-fn="SUM" title="Insert =SUM() (or press Alt+= for AutoSum)">=SUM</button>
+            <button class="fn-insert-btn" data-fn="AVERAGE" title="Insert =AVERAGE() for the mean value">=AVERAGE</button>
+            <button class="fn-insert-btn" data-fn="NPV" title="Insert =NPV(rate, cashflows) for Net Present Value">=NPV</button>
+            <button class="fn-insert-btn" data-fn="IRR" title="Insert =IRR(cashflows) for Internal Rate of Return">=IRR</button>
+            <button class="fn-insert-btn" data-fn="IF" title="Insert =IF(test, yes, no) conditional check">=IF</button>
+            <button class="fn-insert-btn" data-fn="PMT" title="Insert =PMT(rate, periods, loan) loan payment">=PMT</button>
+          </div>
+          <div class="ribbon-label">Quick Insert Formula</div>
+        </div>
+
+        <div class="ribbon-divider"></div>
+
+        <div class="ribbon-group">
+          <div class="ribbon-controls">
+            <button id="btnAuditLinks" class="cam-btn toggle-btn active" title="Trace Formula Links in 3D (Alt→M→P / Alt→M→A→A)">
+              ⚡ Trace Links<span class="keytip-badge" data-kt-scope="M">P</span>
+            </button>
+            <button id="btnShowFormulas" class="cam-btn toggle-btn" title="Show Raw Formulas in 2D Grid (Ctrl+`)">
+              ƒx Show Formulas
+            </button>
+            <span class="ribbon-tip">Auditing: <code>Ctrl+[</code> Precedent · <code>Ctrl+]</code> Dependent · <code>F5</code> Return</span>
+          </div>
+          <div class="ribbon-label">Formula Auditing</div>
+        </div>
+      </div>
+
+      <!-- TAB 4: DATA -->
+      <div class="ribbon ribbon-panel hidden" data-panel="data" role="tabpanel">
+        <div class="ribbon-group">
+          <div class="ribbon-controls">
+            <select id="presetSelect" class="ribbon-select" title="Load Sample 3D Financial Workbook">
+              <option value="pnl">3-Sheet P&amp;L Model (Linked)</option>
+              <option value="lbo">LBO 3-Statement &amp; Returns Model</option>
+              <option value="dcf">DCF Valuation Sensitivity (WACC × g)</option>
+              <option value="portfolio">Portfolio Performance Matrix</option>
+              <option value="volsurface">Implied Volatility Surface</option>
+              <option value="blank">Blank 3D Workbook</option>
+            </select>
+          </div>
+          <div class="ribbon-label">Financial Models</div>
+        </div>
+
+        <div class="ribbon-divider"></div>
+
+        <div class="ribbon-group">
+          <div class="ribbon-controls">
+            <label class="file-btn" title="Import a CSV file as a new sheet">
+              ↑ Import CSV
+              <input id="csvInput" type="file" accept=".csv,text/csv" hidden />
+            </label>
+            <button id="btnExportCsv" class="cam-btn" title="Export active sheet as CSV">↓ Export CSV</button>
+            <span class="ribbon-tip">Or drag &amp; drop any CSV file onto the 3D canvas</span>
+          </div>
+          <div class="ribbon-label">Import &amp; Export</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Formula Bar with Live Autocomplete -->
+    <section class="formula-bar" aria-label="Formula Bar">
+      <div id="nameBox" class="name-box" title="Selected Cell or Range Address">B2</div>
+      <button id="btnFx" class="fx-badge" type="button" title="Browse & Insert Formula">𝑓𝑥</button>
+      <div class="formula-input-wrap">
+        <input
+          id="formulaInput"
+          class="formula-input"
+          type="text"
+          spellcheck="false"
+          autocomplete="off"
+          placeholder="Type a number, text, or formula (press F2 to edit, F4 to lock $ refs, Alt+= for AutoSum)"
+        />
+        <div id="formulaAutocomplete" class="formula-autocomplete hidden" role="listbox" aria-label="Formula Suggestions"></div>
+      </div>
+      <div id="formulaHint" class="formula-hint"></div>
+    </section>
+
+    <!-- Main Workspace: 3D Viewport + Side 2D Grid Drawer -->
+    <main class="workspace">
+      <div id="viewportWrap" class="viewport-wrap">
+        <canvas id="canvas3d"></canvas>
+
+        <!-- Floating In-Cell Editor (appears on double-click in 3D space) -->
+        <input id="inlineEditor" class="inline-editor hidden" type="text" spellcheck="false" autocomplete="off" />
+
+        <!-- Floating Hover Tooltip -->
+        <div id="hoverTooltip" class="hover-tooltip hidden"></div>
+
+        <!-- Subtle Controls Legend -->
+        <div class="controls-hud">
+          <span><strong>Drag</strong> Rotate 3D</span>
+          <span><strong>Scroll</strong> Zoom</span>
+          <span><strong>Right-Drag</strong> Pan</span>
+          <span><strong>Right-Click</strong> Menu</span>
+          <span><strong>Alt</strong> KeyTips</span>
+          <span><strong>F1</strong> Shortcuts</span>
+        </div>
+
+        <!-- Sheet Layer Legend (visible in 3D Stacked Sheets & 3D Cube modes) -->
+        <div id="stackLegend" class="stack-legend hidden">
+          <div id="stackLegendTitle" class="legend-title">3D Workbook Stack</div>
+          <div id="stackLegendItems" class="legend-items"></div>
+          <div class="legend-note">Glowing arcs trace live cross-sheet formulas</div>
+        </div>
+      </div>
+
+      <!-- Resizable Split-Pane Divider -->
+      <div
+        id="drawerResizer"
+        class="drawer-resizer"
+        role="separator"
+        aria-orientation="vertical"
+        aria-label="Resize 2D Grid Panel"
+        title="Drag left or right to resize · Double-click to reset width"
+      >
+        <span class="resizer-grip"></span>
+      </div>
+
+      <!-- Dockable 2D Spreadsheet Side Panel -->
+      <aside id="sideDrawer" class="side-drawer">
+        <div class="drawer-header">
+          <span id="drawerSheetName" class="drawer-title">2D Grid — Revenue</span>
+          <span class="drawer-sub">Drag or Shift+Click for range · Ctrl+R/D fill · Ctrl+[/] trace</span>
+        </div>
+        <div id="grid2dWrap" class="grid2d-wrap">
+          <table id="grid2d" class="grid2d"></table>
+        </div>
+        <div class="inspector-box">
+          <div class="inspector-title">Selected Cell Inspector</div>
+          <div id="inspectorContent" class="inspector-content"></div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Bottom Sheet Tabs & Excel Status Bar -->
+    <footer class="bottom-bar">
+      <div class="sheet-tabs-wrap">
+        <div id="sheetTabs" class="sheet-tabs"></div>
+        <button id="btnAddSheet" class="add-sheet-btn" title="Add New Sheet">+</button>
+      </div>
+      <div class="status-metrics">
+        <span id="statusFormulasBadge" class="status-pill formula-mode-pill hidden">SHOW FORMULAS</span>
+        <span id="statusMode" class="status-pill">3D Pillars</span>
+        <span id="statusSummary" class="status-text">Ready</span>
+      </div>
+    </footer>
+
+    <!-- Right-Click Context Menu -->
+    <div id="contextMenu" class="context-menu hidden" role="menu">
+      <button class="ctx-item" data-action="copy" role="menuitem"><span>⎘ Copy</span><kbd>Ctrl+C</kbd></button>
+      <button class="ctx-item" data-action="cut" role="menuitem"><span>✂ Cut</span><kbd>Ctrl+X</kbd></button>
+      <button class="ctx-item" data-action="paste" role="menuitem"><span>⎗ Paste</span><kbd>Ctrl+V</kbd></button>
+      <div class="ctx-sep"></div>
+      <button class="ctx-item" data-action="fill-right" role="menuitem"><span>→ Fill Right</span><kbd>Ctrl+R</kbd></button>
+      <button class="ctx-item" data-action="fill-down" role="menuitem"><span>↓ Fill Down</span><kbd>Ctrl+D</kbd></button>
+      <button class="ctx-item" data-action="bold" role="menuitem"><span><strong>B</strong> Toggle Bold</span><kbd>Ctrl+B</kbd></button>
+      <div class="ctx-sep"></div>
+      <button class="ctx-item" data-action="fmt-currency" role="menuitem"><span>$ Format as Currency</span><kbd>Ctrl+Shift+4</kbd></button>
+      <button class="ctx-item" data-action="fmt-percent" role="menuitem"><span>% Format as Percent</span><kbd>Ctrl+Shift+5</kbd></button>
+      <button class="ctx-item" data-action="fmt-number" role="menuitem"><span>, Format as Number</span><kbd>Ctrl+Shift+1</kbd></button>
+      <button class="ctx-item" data-action="fmt-multiple" role="menuitem"><span>x Format as Multiple</span></button>
+      <div class="ctx-sep"></div>
+      <button class="ctx-item" data-action="focus-3d" role="menuitem"><span>⌖ Focus Cell in 3D</span></button>
+      <button class="ctx-item" data-action="add-row" role="menuitem"><span>+ Add Row</span></button>
+      <button class="ctx-item" data-action="add-col" role="menuitem"><span>+ Add Column</span></button>
+      <div class="ctx-sep"></div>
+      <button class="ctx-item ctx-danger" data-action="clear" role="menuitem"><span>⌫ Clear Cell</span><kbd>Del</kbd></button>
+    </div>
+
+    <!-- Go To Modal (F5 / Ctrl+G) -->
+    <div id="goToModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="goToModalTitle">
+      <div class="modal-card modal-card-sm">
+        <div class="modal-header">
+          <span id="goToModalTitle" class="modal-title">Go To Cell (F5 / Ctrl+G)</span>
+          <button id="btnGoToCancel" class="modal-close" type="button" title="Close (Esc)">✕</button>
+        </div>
+        <div class="modal-body">
+          <label for="goToInput" class="modal-field-label">Reference (press Enter to jump back to previous cell, or type any address):</label>
+          <input id="goToInput" class="goto-input" type="text" spellcheck="false" autocomplete="off" placeholder="e.g. Revenue!F7 or B2" />
+          <div id="goToHistory" class="goto-history"></div>
+          <div class="modal-actions">
+            <button id="btnGoToConfirm" class="cam-btn modal-primary-btn" type="button">Go To</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Windows Excel Shortcuts Reference Modal (F1 / Ctrl+/) -->
+    <div id="shortcutsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="shortcutsModalTitle">
+      <div class="modal-card modal-card-lg">
+        <div class="modal-header">
+          <span id="shortcutsModalTitle" class="modal-title">Windows Excel Keyboard Shortcuts</span>
+          <button id="btnCloseShortcuts" class="modal-close" type="button" title="Close (Esc)">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="shortcuts-grid">
+            <div class="shortcut-group">
+              <h4>Navigation &amp; Selection</h4>
+              <div class="shortcut-row"><span>Jump to data edge</span><span class="shortcut-keys"><kbd>Ctrl</kbd>+<kbd>↑↓←→</kbd></span></div>
+              <div class="shortcut-row"><span>Select to data edge</span><span class="shortcut-keys"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>↑↓←→</kbd></span></div>
+              <div class="shortcut-row"><span>Jump to A1 / Last cell</span><span class="shortcut-keys"><kbd>Ctrl</kbd>+<kbd>Home</kbd> / <kbd>End</kbd></span></div>
+              <div class="shortcut-row"><span>Select entire column</span><span class="shortcut-keys"><kbd>Ctrl</kbd>+<kbd>Space</kbd></span></div>
+              <div class="shortcut-row"><span>Select entire row</span><span class="shortcut-keys"><kbd>Shift</kbd>+<kbd>Space</kbd></span></div>
+              <div class="shortcut-row"><span>Select data block / sheet</span><span class="shortcut-keys"><kbd>Ctrl</kbd>+<kbd>A</kbd></span></div>
+              <div class="shortcut-row"><span>Prev / Next sheet tab</span><span class="shortcut-keys"><kbd>Ctrl</kbd>+<kbd>PgUp</kbd>/<kbd>PgDn</kbd></span></div>
+            </div>
+
+            <div class="shortcut-group">
+              <h4>Financial Modeling</h4>
+              <div class="shortcut-row"><span>Fill Right (shift refs)</span><span class="shortcut-keys"><kbd>Ctrl</kbd>+<kbd>R</kbd></span></div>
+              <div class="shortcut-row"><span>Fill Down (shift refs)</span><span class="shortcut-keys"><kbd>Ctrl</kbd>+<kbd>D</kbd></span></div>
+              <div class="shortcut-row"><span>AutoSum</span><span class="shortcut-keys"><kbd>Alt</kbd>+<kbd>=</kbd></span></div>
+              <div class="shortcut-row"><span>Edit active cell</span><span class="shortcut-keys"><kbd>F2</kbd></span></div>
+              <div class="shortcut-row"><span>Cycle $ ref lock (in edit)</span><span class="shortcut-keys"><kbd>F4</kbd></span></div>
+              <div class="shortcut-row"><span>Toggle Bold</span><span class="shortcut-keys"><kbd>Ctrl</kbd>+<kbd>B</kbd></span></div>
+              <div class="shortcut-row"><span>Copy / Cut / Paste</span><span class="shortcut-keys"><kbd>Ctrl</kbd>+<kbd>C</kbd>/<kbd>X</kbd>/<kbd>V</kbd></span></div>
+            </div>
+
+            <div class="shortcut-group">
+              <h4>Formula Auditing (3D Synced)</h4>
+              <div class="shortcut-row"><span>Jump to Precedent</span><span class="shortcut-keys"><kbd>Ctrl</kbd>+<kbd>[</kbd></span></div>
+              <div class="shortcut-row"><span>Jump to Dependent</span><span class="shortcut-keys"><kbd>Ctrl</kbd>+<kbd>]</kbd></span></div>
+              <div class="shortcut-row"><span>Go To / Jump Back</span><span class="shortcut-keys"><kbd>F5</kbd> or <kbd>Ctrl</kbd>+<kbd>G</kbd> → <kbd>Enter</kbd></span></div>
+              <div class="shortcut-row"><span>Show / Hide Formulas</span><span class="shortcut-keys"><kbd>Ctrl</kbd>+<kbd>`</kbd></span></div>
+              <div class="shortcut-row"><span>Undo / Redo</span><span class="shortcut-keys"><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd></span></div>
+            </div>
+
+            <div class="shortcut-group">
+              <h4>Formats &amp; Alt KeyTips</h4>
+              <div class="shortcut-row"><span>Currency / Percent</span><span class="shortcut-keys"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>4</kbd> / <kbd>5</kbd></span></div>
+              <div class="shortcut-row"><span>Comma / General</span><span class="shortcut-keys"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>1</kbd> / <kbd>~</kbd></span></div>
+              <div class="shortcut-row"><span>Percent / Comma</span><span class="shortcut-keys"><kbd>Alt</kbd>→<kbd>H</kbd>→<kbd>P</kbd> / <kbd>K</kbd></span></div>
+              <div class="shortcut-row"><span>More / Fewer Decimals</span><span class="shortcut-keys"><kbd>Alt</kbd>→<kbd>H</kbd>→<kbd>0</kbd> / <kbd>9</kbd></span></div>
+              <div class="shortcut-row"><span>Clear All</span><span class="shortcut-keys"><kbd>Alt</kbd>→<kbd>H</kbd>→<kbd>E</kbd>→<kbd>A</kbd></span></div>
+              <div class="shortcut-row"><span>Trace Links / Hide</span><span class="shortcut-keys"><kbd>Alt</kbd>→<kbd>M</kbd>→<kbd>P</kbd> / <kbd>A</kbd>→<kbd>A</kbd></span></div>
+              <div class="shortcut-row"><span>Insert Row / Col</span><span class="shortcut-keys"><kbd>Alt</kbd>→<kbd>I</kbd>→<kbd>R</kbd> / <kbd>C</kbd></span></div>
+            </div>
+          </div>
+          <p class="shortcuts-note">Tip: On Mac keyboards, <kbd>Ctrl</kbd> works identically to Windows Excel, and <kbd>Cmd</kbd> is also supported for Copy, Cut, Paste, Undo, Redo, and Bold. For sheet switching without PgUp/PgDn, use <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>←</kbd>/<kbd>→</kbd>.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="formulaEngine.js"></script>
+  <script src="presets.js"></script>
+  <script src="renderer3d.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
