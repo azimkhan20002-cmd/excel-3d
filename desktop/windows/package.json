@@ -1,0 +1,16 @@
+{
+  "name": "excel-3d-desktop",
+  "productName": "Excel 3D",
+  "version": "2.0.0",
+  "description": "Microsoft Excel reimagined in interactive 3D — native Windows desktop app",
+  "main": "main.js",
+  "author": "Azimkhan Pathan",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "package:win": "npx --yes @electron/packager . \"Excel 3D\" --platform=win32 --arch=x64 --out=../../dist/windows --overwrite --app-version=2.0.0 --ignore=\"^/node_modules$\""
+  },
+  "devDependencies": {
+    "electron": "^33.2.0"
+  }
+}
